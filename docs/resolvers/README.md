@@ -51,6 +51,7 @@ result = bag['data']  # NOW the API is called
 | `OpenApiResolver` | Navigate OpenAPI specifications |
 | `TxtDocResolver` | Load file content |
 | `SerializedBagResolver` | Load serialized Bag files |
+| [`CLIResolver`](builtin.md#cliresolver) | Read stdout from a trusted local command |
 | `EnvResolver` | Read environment variables |
 | `UuidResolver` | Generate UUID strings |
 

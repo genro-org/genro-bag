@@ -79,9 +79,20 @@ def legacy_to_json(
     return converter.toJson(result)
 
 
+def _check_legacy_resolvers(node: Any) -> None:
+    """Legacy writers can resolve values eagerly, bypassing serialize()."""
+    from .bag import BagSerializationError
+    from .resolver import BagResolver
+
+    for value in (node.resolver, *node.attr.values()):
+        if isinstance(value, BagResolver) and not value._allow_legacy_serialization:
+            raise BagSerializationError(f"Cannot serialize local resolver on node {node.label!r}")
+
+
 def _legacy_node_to_json(
     node: Any, typed: bool, catalog: Any
 ) -> dict[str, Any]:
+    _check_legacy_resolvers(node)
     # Historical JSON resolves the node and has no resolver metadata.  This is
     # deliberately distinct from unresolved legacy XML and modern JSON.
     value = node.get_value()
@@ -262,6 +273,7 @@ class _LegacyXmlWriter:
     def node_block(
         self, node: Any, namespaces: list[str], depth: int = 0, preserve_space: bool = False
     ) -> str:
+        _check_legacy_resolvers(node)
         attrs = dict(node.attr)
         if "__forbidden__" in attrs:
             return ""

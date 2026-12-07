@@ -155,6 +155,7 @@ class BagResolver(BagResolverNamesMixin):
         # -> 70 (call_kwargs has highest priority)
     """
 
+    _allow_legacy_serialization = True
     class_kwargs: dict[str, Any] = {
         "cache_time": 0,
         "read_only": None,  # Unspecified: retain the automatic no-cache getter policy.

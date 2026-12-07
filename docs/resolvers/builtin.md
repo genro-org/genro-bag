@@ -276,6 +276,107 @@ bag['style'] = FileResolver('style.css')
 
 FileResolver defaults to `cache_time=0` (re-read every time) and `read_only=True`.
 
+## CLIResolver
+
+Use a command from trusted server configuration to read a value on demand.
+For example, configure the 1Password CLI for non-interactive access on the
+server and give it a reference to a secret.
+
+```python
+from genro_bag import Bag
+from genro_bag.resolvers import CLIResolver
+
+config = Bag()
+config["api_key"] = CLIResolver(
+    "op", "read", "op://example-vault/example-item/api_key",
+    cache_time=600, timeout=10,
+)
+# The first config["api_key"] read runs op. Do not log the result.
+```
+
+Pass the executable and each argument as separate strings. The command
+runs directly without a shell, with stdin closed to input and stderr
+discarded. Use a trusted PATH or an absolute executable path. Other
+processes may see command arguments, so pass references instead of secret
+values. The resolver writes no output to disk.
+
+The default result is strict UTF-8 text with **one** final LF or CRLF
+removed. Spaces, tabs, internal line endings and additional blank lines
+are preserved. The timeout must be positive and finite (default 10 seconds).
+Reads block the calling thread, including inside an event loop. A missing
+executable, timeout, unsuccessful exit, decoding error or parser failure
+raises a redacted `RuntimeError`. The next read retries.
+
+### Different refresh intervals
+
+A dashboard can poll each node at its own pace. On macOS, parse the page
+size reported by `vm_stat` and use it to convert page counts to bytes.
+
+```python
+import re
+
+def parse_memory(text):
+    header, *rows = text.splitlines()
+    page_size = int(re.search(r"page size of (\d+) bytes", header).group(1))
+    counters = {"page_size": page_size}
+    for row in rows:
+        name, _, count = row.partition(":")
+        if name in {"Pages free", "Pages active", "Pages inactive", "Pages wired down"}:
+            key = name.removeprefix("Pages ").replace(" ", "_")
+            pages = int(count.strip().removesuffix("."))
+            counters[key] = {"pages": pages, "bytes": pages * page_size}
+    return counters
+
+system = Bag()
+system["memory"] = CLIResolver("vm_stat", parser=parse_memory, as_bag=True, cache_time=5)
+system["disk"] = CLIResolver("df", "-h", "/", cache_time=60)
+system["uptime"] = CLIResolver("uptime", cache_time=10)
+system["hostname"] = CLIResolver("hostname", cache_time=-1)
+system["container"] = CLIResolver(
+    "docker", "inspect", "my_container", parser="json", as_bag=True, cache_time=10,
+)
+# Read system["memory.free.bytes"] or system["container.#0.State.Status"].
+```
+
+Free pages alone do not measure available memory. Document the definition
+if your application estimates availability.
+
+A synchronous callable receives the decoded text. Use only trusted parsers
+that keep the output private. With `parser="json"`, objects and arrays
+become Python dictionaries and lists. Set `as_bag=True` to traverse
+those containers as a Bag. Scalar strings stay literal.
+
+The cache holds the parsed result. Zero (the default) runs the command on
+every read. A positive TTL refreshes on the first read after expiry.
+A negative TTL keeps the result until `system.get_resolver("hostname").reset()`.
+Use a timer or another application event to drive dashboard updates.
+
+### Saving a deployment configuration
+
+Treat a Bag containing commands like a deployment script. Only load it from
+a source you trust. Anyone who can edit the definition can choose which
+program runs with the server's permissions. Node attributes cannot change
+the command or parser, and the resolver rejects read-time overrides.
+
+```python
+# On the deployment side, save a reference without running op.
+payload = config.to_tytx()
+
+# On the server, load the trusted definition with an empty cache.
+restored = Bag.from_tytx(payload)
+api_key = restored["api_key"]  # runs op on the server
+```
+
+The resolver always uses `read_only=True`. XML, TYTX and node JSON store
+the executable, arguments and options even after a read. The cached output
+stays in the resolver. Use TYTX for a round trip with the core Python API.
+Python callable parsers cannot be serialized. Use text or `parser="json"`
+in a saved configuration. Pickle and the legacy XML and JSON writers
+are unsupported because they can include runtime state or resolve values.
+
+Once your application reads a value, it controls where that value goes.
+For example, `config.as_dict()` can expose the secret. Keep it out of logs.
+
 ## EnvResolver
 
 Read an environment variable on demand, with optional caching.
@@ -350,7 +451,7 @@ UuidResolver defaults to `cache_time=-1` (infinite cache).
 
 ## Common Parameters
 
-All resolvers support three independent parameters:
+Resolvers generally support three independent parameters. CLIResolver fixes `read_only=True`.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -402,6 +503,7 @@ Where `[value]` indicates the computed default: `as_bag` defaults to `not read_o
 | Resolver | `cache_time` |
 |----------|--------------|
 | `BagCbResolver` | 0 |
+| `CLIResolver` | 0 |
 | `EnvResolver` | 0 |
 | `FileResolver` | 0 |
 | `UuidResolver` | False |

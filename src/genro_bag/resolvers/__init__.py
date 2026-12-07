@@ -3,6 +3,7 @@
 
 This module provides ready-to-use resolver implementations:
 
+- CLIResolver: Reads stdout from a trusted local command
 - DirectoryResolver: Lazily loads directory contents as a Bag
 - EnvResolver: Reads an environment variable (with optional caching)
 - FileResolver: Lazily loads file content with format detection
@@ -37,6 +38,7 @@ Example:
 """
 
 from ..resolver import BagAsyncCbResolver, BagCbResolver
+from .cli_resolver import CLIResolver
 from .directory_resolver import DirectoryResolver, SerializedBagResolver, TxtDocResolver
 from .env_resolver import EnvResolver
 from .file_resolver import FileResolver
@@ -47,6 +49,7 @@ from .uuid_resolver import UuidResolver
 __all__ = [
     "BagAsyncCbResolver",
     "BagCbResolver",
+    "CLIResolver",
     "DirectoryResolver",
     "EnvResolver",
     "FileResolver",

@@ -403,9 +403,11 @@ class BagPopulate:
     def _copy_resolver(self, resolver: Any) -> Any:
         """Rebuild a resolver from its own parameters.
 
-        Reuses the serialize/deserialize pair rather than copy.deepcopy:
-        a resolver holds a back-reference to its node, which should not be duplicated.
+        Honor a custom copy hook for local-only parameters. Otherwise rebuild
+        from the definition to avoid copying the resolver's parent node.
         """
+        if getattr(type(resolver), "__deepcopy__", None) is not None:
+            return copy.deepcopy(resolver)
         return resolver.deserialize(resolver.serialize())
 
     # -------------------- pickle support --------------------------------

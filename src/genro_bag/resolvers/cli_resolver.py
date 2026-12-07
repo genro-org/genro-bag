@@ -7,7 +7,7 @@ import json
 import math
 import subprocess
 from collections.abc import Callable
-from typing import Any, Literal, NoReturn
+from typing import Any, Literal, NoReturn, Self
 
 from ..bag import Bag
 from ..resolver import BagSyncResolver
@@ -64,18 +64,25 @@ class CLIResolver(BagSyncResolver):
         """Keep the legacy mutable alias from switching cache storage."""
         return self.read_only
 
+    def _command_options(self) -> dict[str, Any]:
+        return {
+            "cache_time": self.cache_time,
+            "timeout": self.timeout,
+            "parser": self.parser,
+            "as_bag": self.as_bag,
+        }
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """Keep the local parser and rebuild without the parent node or cache."""
+        return type(self)(*self.command, **self._command_options())
+
     def serialize(self) -> dict[str, Any]:
         """Persist trusted argv and options, never a cached result or Python code."""
         if callable(self.parser):
             raise TypeError("CLIResolver callable parsers cannot be serialized")
         definition = super().serialize()
         definition["args"] = list(self.command)
-        definition["kwargs"] = {
-            "cache_time": self.cache_time,
-            "timeout": self.timeout,
-            "parser": self.parser,
-            "as_bag": self.as_bag,
-        }
+        definition["kwargs"] = self._command_options()
         return definition
 
     def __call__(self, static: bool = False, **call_kwargs: Any) -> Any:

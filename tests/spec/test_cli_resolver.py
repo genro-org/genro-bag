@@ -260,3 +260,39 @@ def test_legacy_attribute_never_exported(run):
     with pytest.raises(BagSerializationError):
         bag.to_xml(legacy_mode=True, catalog=object())
     run.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "operation", ["bag_replace", "node_replace", "nested_copy", "callable_copy"]
+)
+def test_copy_rebuilds_resolver_without_cached_output(run, operation):
+    parser = json.loads if operation == "callable_copy" else "json"
+    resolver = CLIResolver("tool", "two words", timeout=3, parser=parser, as_bag=True)
+    resolver.cacheTime = -1
+    source = Bag({"key": resolver})
+    run.return_value.stdout = b'{"value":"original"}'
+    assert source["key.value"] == "original"
+
+    if operation == "bag_replace":
+        target = Bag().replace(source)
+    elif operation == "node_replace":
+        target = Bag({"key": "old"})
+        target.get_node("key").replace(source.get_node("key"))
+    elif operation == "nested_copy":
+        target = Bag({"nested": source}).deepcopy()["nested"]
+    else:
+        target = source.deepcopy()
+
+    clone = target.get_resolver("key")
+    assert isinstance(clone, CLIResolver) and clone is not resolver
+    assert clone.parent_node is target.get_node("key")
+    assert resolver.parent_node is source.get_node("key")
+    assert clone.expired and clone.cached_value is None
+    assert clone.parser is parser and clone.cache_time == -1
+    run.assert_called_once()
+    run.return_value.stdout = b'{"value":"fresh"}'
+    assert target["key.value"] == target["key.value"] == "fresh"
+    assert source["key.value"] == "original"
+    assert run.call_count == 2
+    assert run.call_args.args[0] == ("tool", "two words")
+    assert run.call_args.kwargs["timeout"] == 3

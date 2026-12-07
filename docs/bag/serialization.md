@@ -224,7 +224,7 @@ exact class and its hooks take no arguments:
 
 ## Resolvers
 
-A `BagResolver` survives every format, whether it is the node's value or
+A serializable `BagResolver` survives every format, whether it is the node's value or
 sits in an attribute. It travels as a `::RSLV:` marked string carrying its
 class and parameters — an XML `_resolver` attribute, a JSON `resolver`
 key, the TYTX value slot:
@@ -243,6 +243,12 @@ written from its definition and rebuilt inert, and the effect happens when
 your code reads the value. A resolver whose parameters do not fit JSON —
 a callback, most often — raises `BagSerializationError` naming the node
 and the attribute.
+
+Treat a Bag containing a [CLIResolver](../resolvers/builtin.md#cliresolver)
+as executable configuration. Load it only from a trusted source. The
+definition includes the command and its arguments, so pass secret references
+instead of literal secrets. The private cache stays out of the payload.
+A Python callable parser prevents serialization.
 
 ### Signing
 

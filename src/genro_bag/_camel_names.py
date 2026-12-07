@@ -914,6 +914,8 @@ class BagResolverNamesMixin:
 
     def resolverSerialize(self, args=None, kwargs=None):
         """Semantic and functional adapter: emit the legacy resolver record."""
+        if not self._allow_legacy_serialization:
+            raise TypeError(f"{type(self).__name__} cannot be serialized")
         result_args = list(self._init_args if args is None else args)
         result_kwargs = dict(self._legacy_init_kwargs if kwargs is None else kwargs)
         for modern_name, legacy_name in _MODERN_RESOLVER_NAMES.items():

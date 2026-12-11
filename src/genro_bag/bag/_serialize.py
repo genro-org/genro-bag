@@ -16,7 +16,12 @@ from xml.sax import saxutils
 
 from genro_tytx import to_tytx as tytx_encode
 
-from genro_bag._resolver_wire import encode_attrs, encode_resolver, has_nested_resolver
+from genro_bag._resolver_wire import (
+    _encode_sign_key,
+    encode_attrs,
+    encode_resolver,
+    has_nested_resolver,
+)
 from genro_bag._subtype_wire import CLS_ATTRIBUTE, get_cls_marker, get_inherited_class
 from genro_bag.bag._exceptions import BagSerializationError
 
@@ -331,7 +336,15 @@ class BagSerializer:
 
 
     def _to_tytx_payload(self, compact=False, sign_key=None, expires_in=None) -> str:
-        """Registry hook: Bag rows without the outer type marker."""
+        """Registry hook: Bag rows without the outer type marker.
+
+        Without an explicit ``sign_key``, the key of an active
+        ``sign_resolvers`` block signs the resolvers.
+        """
+        if sign_key is None:
+            context = _encode_sign_key.get()
+            if context is not None:
+                sign_key, expires_in = context
         paths = {} if compact else None
         rows = [
             (self._wire_value(parent), self._wire_value(label), self._wire_value(tag), value, attr)

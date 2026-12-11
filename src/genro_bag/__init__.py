@@ -42,6 +42,14 @@ _register_type(Bag, "X", lambda bag: bag._to_tytx_payload(), _decode_bag_payload
 # dictionary like every subclass that travels as "::X" with a __cls name.
 _set_subtype_dict(Bag.__tytx_suffix__, {**_get_subtype_dict(Bag.__tytx_suffix__), "Bag": Bag})
 
+# The resolver wire imports the bag package: load it after Bag, never before.
+from genro_bag._resolver_wire import (  # noqa: E402
+    RESOLVER_MARKER,
+    decode_resolver,
+    encode_resolver,
+    sign_resolvers,
+)
+
 __all__ = [
     "Bag",
     "BagException",
@@ -51,4 +59,8 @@ __all__ = [
     "BagResolver",
     "BagSerializationError",
     "BagSyncResolver",
+    "RESOLVER_MARKER",
+    "decode_resolver",
+    "encode_resolver",
+    "sign_resolvers",
 ]

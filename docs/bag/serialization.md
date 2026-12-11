@@ -214,9 +214,11 @@ exact class and its hooks take no arguments:
 - **Subclasses need registration.** A subclass inside a plain value must
   declare its own `__tytx_suffix__` and use `genro_tytx.register_class`.
   Unregistered subclasses inside plain values raise `TypeError` at encode.
-- **Signing does not reach it.** The registry hooks cannot carry
-  `sign_key`, so a resolver inside such a nested Bag could be neither
-  signed nor verified. Both sides refuse instead, on every slot the
+- **Signing needs `sign_resolvers`.** The registry hooks cannot carry
+  `sign_key`. A Bag given in a plain value to `genro_tytx.to_tytx` is signed
+  inside a `sign_resolvers` block (see Signing). A Bag in a plain value of a
+  node, written with `sign_key`, is different: a resolver inside it could be
+  neither signed nor verified. Both sides refuse instead, on every slot the
   registry serves — node values and attribute values, on `to_tytx` and
   `to_json` alike: the writers raise `BagSerializationError`, the readers
   (`from_tytx`, `from_json`) raise `SignatureError`. Keep resolvers on
@@ -266,6 +268,24 @@ The key never leaves the server. Reading with `sign_key` demands a valid
 signature, so a substituted or unsigned payload raises `SignatureError`,
 and an expired one `SignatureExpired`. All three writers take `sign_key`
 and `expires_in`, all three readers take `sign_key`.
+
+A signed payload is the resolver description compressed with zlib, then
+signed with `genro_toolbox.sign`. An unsigned payload stays plain JSON.
+
+A Bag inside a plain value is written by the TYTX type registry, whose hook
+takes no key. To sign it, write it inside a `sign_resolvers` block. Every Bag
+written without an explicit `sign_key` in the block uses the block's key:
+
+```python
+from genro_bag import sign_resolvers
+from genro_tytx import to_tytx
+
+with sign_resolvers(SECRET):
+    wire = to_tytx({"id": "1", "value": bag})   # resolvers in bag are signed
+```
+
+The server can read one token alone with `decode_resolver(token, SECRET)`.
+It returns the inert resolver, or raises `SignatureError`.
 
 ### Signing hides nothing
 

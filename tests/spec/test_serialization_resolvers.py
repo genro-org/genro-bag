@@ -34,6 +34,8 @@ Contract:
 8. unsigned payload, key expected      SignatureError
 9. signature expired                   SignatureExpired
 10. payload with separator             roundtrip intact
+10a. signed payload is compressed      zlib inside the signature
+10b. sign_resolvers                    Bag nested in a plain value is signed
 
 ### Inertness
 11. serializing doesn't call load()
@@ -51,12 +53,22 @@ Contract:
 from __future__ import annotations
 
 import json
+import re
+import zlib
 
 import pytest
 from contrib.genropy_wrapper.replacement._legacy_json import LegacyJsonParser
-from genro_toolbox import SignatureError, SignatureExpired
+from genro_toolbox import SignatureError, SignatureExpired, verify_bytes
+from genro_tytx import from_tytx, to_tytx
 
-from genro_bag import Bag, BagSerializationError
+from genro_bag import (
+    RESOLVER_MARKER,
+    Bag,
+    BagSerializationError,
+    decode_resolver,
+    encode_resolver,
+    sign_resolvers,
+)
 from genro_bag.resolver import BagSyncResolver
 from genro_bag.resolvers import BagCbResolver, EnvResolver, UuidResolver
 
@@ -514,3 +526,64 @@ class TestClassGuard:
         )
         with pytest.raises(ValueError, match="not a BagResolver subclass"):
             LegacyJsonBag.from_json(forged)
+
+
+# =============================================================================
+# 10a-10b. Compressed tokens, signing through the TYTX registry
+# =============================================================================
+
+
+class TestCompressedSignedToken:
+    """A signed payload is the zlib-compressed resolver description."""
+
+    def test_signed_payload_is_compressed_json(self):
+        resolver = UuidResolver("uuid4")
+        token = encode_resolver(resolver, KEY)
+        assert token.startswith(RESOLVER_MARKER)
+        raw = zlib.decompress(verify_bytes(token[len(RESOLVER_MARKER):], KEY))
+        assert json.loads(raw) == resolver.serialize()
+
+    def test_round_trip(self):
+        back = decode_resolver(encode_resolver(UuidResolver("uuid4"), KEY), KEY)
+        assert isinstance(back, UuidResolver)
+
+    def test_unsigned_payload_stays_plain_json(self):
+        token = encode_resolver(UuidResolver("uuid4"))
+        assert json.loads(token[len(RESOLVER_MARKER):])["resolver_class"] == "UuidResolver"
+
+
+class TestSignResolvers:
+    """sign_resolvers gives the key to the TYTX registry hook."""
+
+    TOKEN = re.compile(r"::RSLV:([A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+)")
+
+    def _value(self):
+        b = Bag()
+        b["id"] = UuidResolver("uuid4")
+        return b
+
+    def test_bag_in_plain_value_is_signed(self):
+        with sign_resolvers(KEY):
+            wire = to_tytx({"id": "1", "value": self._value()})
+        tokens = self.TOKEN.findall(wire)
+        assert len(tokens) == 1
+        assert isinstance(decode_resolver(RESOLVER_MARKER + tokens[0], KEY), UuidResolver)
+
+    def test_without_block_the_payload_is_unsigned(self):
+        wire = to_tytx({"id": "1", "value": self._value()})
+        assert self.TOKEN.findall(wire) == []
+        assert isinstance(from_tytx(wire)["value"].get_resolver("id"), UuidResolver)
+
+    def test_explicit_key_wins(self):
+        with sign_resolvers("other-key"):
+            wire = self._value().to_tytx(sign_key=KEY)
+        assert isinstance(Bag.from_tytx(wire, sign_key=KEY).get_resolver("id"), UuidResolver)
+
+    def test_key_does_not_survive_the_block(self):
+        with sign_resolvers(KEY):
+            pass
+        assert isinstance(Bag.from_tytx(self._value().to_tytx()).get_resolver("id"), UuidResolver)
+
+    def test_empty_key_is_refused(self):
+        with pytest.raises(ValueError), sign_resolvers(""):
+            pass

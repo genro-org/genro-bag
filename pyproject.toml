@@ -34,7 +34,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "genro-toolbox>=0.18.0",
+    "genro-toolbox>=0.21.0",
     "genro-tytx>=0.16.2",
     "httpx>=0.28.0",
 ]

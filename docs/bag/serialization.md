@@ -7,6 +7,7 @@ Bag supports multiple formats for saving and loading data:
 | **XML** | Human-readable configs, interop |
 | **JSON** | Web APIs, simple data |
 | **TYTX** | Full type preservation |
+| **.tytxl** | TYTX Lines, one node per line ([details](tytxl.md)) |
 
 ## XML
 
@@ -360,8 +361,7 @@ bag.replace(Bag('/path/to/data.bag.mp'))
 Each registered Bag branch travels with its own suffix, including empty
 branches. A registered subclass with its own suffix can contain ordinary
 `Bag` data branches (`X`) and other registered subclasses without changing
-their types during JSON or MessagePack round-trips, with compact paths on
-or off. The same rule applies inside a typed dict/list envelope.
+their types during JSON or MessagePack round-trips. The same rule applies inside a typed dict/list envelope.
 
 Subclasses that still inherit `X` keep the historical behavior:
 `LegacyBag.from_tytx(...)` reconstructs `X` branches as `LegacyBag`.
@@ -370,7 +370,7 @@ unique suffix and register the specialized class. Existing serialized `X`
 branches contain no information identifying a specialized class; serialize
 again from the original typed tree when migrating.
 
-Unknown parent references and missing or undecodable parent branches raise
+Unknown parent paths and missing or undecodable parent branches raise
 `BagSerializationError`; descendants are never moved to the root. Parent
 rows must precede their children. MessagePack text such as `::RAW` and `::D`
 remains text. Only exact empty markers for registered Bag types are treated

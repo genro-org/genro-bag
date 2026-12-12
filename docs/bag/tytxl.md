@@ -22,8 +22,9 @@ Every key of the format starts with `__`.
 - A reader ignores a line that holds only JSON whitespace (space, tab, CR, LF).
   An empty line is ignored too.
 - A line holds one JSON value. A string never continues on the next line.
-- Error line numbers count from line 1 of the input. Ignored lines are counted.
-  At the end of the input, the line number is the number of the last line plus 1.
+- Error line numbers count from line 1 of the document. Ignored lines are
+  counted. At the end of the input, the line number is the number of the last
+  line plus 1.
 
 Split a text on LF only. Python `str.splitlines` also splits on U+2028, U+0085
 and other characters. A string value can hold these characters, because the
@@ -49,6 +50,8 @@ writer does not escape them. Use `io.StringIO(text)` or `text.split("\n")`.
   - TYTX values that JS decodes to another type: a Decimal with trailing zeros
     (`12.50::N`), a datetime at midnight UTC (`::DHZ`, JS writes `::D`), the
     time `00:00:00.000::H` (JS writes `::DHZ`).
+  - Signed resolver tokens: the token holds zlib data, and its bytes depend on
+    the zlib library of the build.
 - Signatures in byte fixtures use a fixed key and a fixed expiry, given by the
   test.
 
@@ -91,8 +94,8 @@ Example:
 | Python | JS | Result |
 |---|---|---|
 | `bag.to_tytxl(meta=None, sign_key=None, expires_in=None)` | `bag.toTytxl({meta, signKey, expiresIn})` | sync iterator of lines, each line ends with LF |
-| `Bag.from_tytxl(lines, sign_key=None)` | `Bag.fromTytxl(lines)` | reads ONE block, returns `(meta, bag)`; meta is `None`/`null` when absent |
-| `Bag.read_tytxl_blocks(lines, count=None, sign_key=None)` | `Bag.readTytxlBlocks(lines, {count})` | iterator of `(meta, bag)` |
+| `Bag.from_tytxl(lines, sign_key=None, start_line=1)` | `Bag.fromTytxl(lines, {startLine})` | reads ONE block, returns `(meta, bag)`; meta is `None`/`null` when absent |
+| `Bag.read_tytxl_blocks(lines, count=None, sign_key=None, start_line=1)` | `Bag.readTytxlBlocks(lines, {count, startLine})` | iterator of `(meta, bag)` |
 
 - `lines` is an iterable of text lines, or an async iterable. Sync input gives
   a sync result. Async input gives an awaitable (`from_tytxl`) or an async
@@ -102,6 +105,10 @@ Example:
 - `read_tytxl_blocks(count=N)` reads exactly N blocks and stops. The caller
   reads the lines that follow. `count=None` reads blocks until the end of the
   input. There, a line that is not a header is an error.
+- `start_line` is the number of the first line of `lines` in the document.
+  A reader that reads the first lines of a document itself (for example an
+  envelope line) gives the number of the next line, so that error line
+  numbers count from line 1 of the document.
 - `sign_key` goes to every block. JS keeps signed tokens opaque and takes no
   key on read. Rust has no signing.
 - The JS helper `linesFromStream(readableStream)` splits UTF-8 bytes into
@@ -155,7 +162,8 @@ missing, forged or expired signature raises `SignatureError`
 - Cases: plain Bag; empty Bag; subclass root; branch subclasses; `::<suffix>`
   branches; plain Bag children under a subclass; literal `::` in labels,
   values, attributes; dotted labels; nested containers; null; all TYTX types;
-  Unicode; resolvers (unsigned, and signed with a fixed key and expiry);
+  Unicode; resolvers (unsigned; signed with a fixed key and expiry, in the
+  decode-parity group);
   `__meta`; two blocks; reading variants (CRLF, no last LF, blank lines);
   errors (unknown class, wrong count, truncated input and the others above).
 - The README of the folder gives the input schema and the test steps.

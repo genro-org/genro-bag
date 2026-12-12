@@ -247,7 +247,10 @@ class BagParser:
 
     @classmethod
     def from_tytxl(
-        cls, lines: Iterable[str] | AsyncIterable[str], sign_key: str | None = None
+        cls,
+        lines: Iterable[str] | AsyncIterable[str],
+        sign_key: str | None = None,
+        start_line: int = 1,
     ) -> Any:
         """Read ONE ``.tytxl`` block and return ``(meta, bag)``.
 
@@ -263,6 +266,9 @@ class BagParser:
                 other characters that a string value may hold.
             sign_key: Secret key. When given, every resolver payload must
                 carry a valid signature.
+            start_line: Number of the first line of lines in the document,
+                for error messages. A caller that read the first lines of the
+                document itself gives the number of the next line.
 
         Returns:
             ``(meta, bag)`` for sync input; an awaitable of it for async input.
@@ -273,8 +279,8 @@ class BagParser:
                 sign_key was given, with its line number.
         """
         if isinstance(lines, AsyncIterable):
-            return _read_tytxl_block_async(numbered_records_async(lines), sign_key)
-        return _read_tytxl_block(numbered_records(lines), sign_key)
+            return _read_tytxl_block_async(numbered_records_async(lines, start_line), sign_key)
+        return _read_tytxl_block(numbered_records(lines, start_line), sign_key)
 
     @classmethod
     def read_tytxl_blocks(
@@ -282,6 +288,7 @@ class BagParser:
         lines: Iterable[str] | AsyncIterable[str],
         count: int | None = None,
         sign_key: str | None = None,
+        start_line: int = 1,
     ) -> Any:
         """Read ``.tytxl`` blocks one after the other, yielding ``(meta, bag)``.
 
@@ -291,6 +298,7 @@ class BagParser:
                 one and the caller reads what follows. None reads blocks until
                 the end of the input.
             sign_key: Secret key, given to every block.
+            start_line: As from_tytxl.
 
         Returns:
             An iterator of ``(meta, bag)`` for sync input; an async iterator
@@ -302,8 +310,10 @@ class BagParser:
             SignatureError: As from_tytxl.
         """
         if isinstance(lines, AsyncIterable):
-            return _read_tytxl_blocks_async(numbered_records_async(lines), count, sign_key)
-        return _read_tytxl_blocks(numbered_records(lines), count, sign_key)
+            return _read_tytxl_blocks_async(
+                numbered_records_async(lines, start_line), count, sign_key
+            )
+        return _read_tytxl_blocks(numbered_records(lines, start_line), count, sign_key)
 
 
     # ==================== from_json ====================

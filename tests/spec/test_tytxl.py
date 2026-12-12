@@ -366,6 +366,30 @@ class TestErrors:
         ):
             Bag.from_tytxl(io.StringIO(text))
 
+    def test_start_line(self):
+        lines = io.StringIO('{"__envelope":{}}\n{"__cls":"Bag"}\n[[],"a",null,1]\n')
+        next(lines)
+        with pytest.raises(BagSerializationError, match="^line 3: row is not an array"):
+            Bag.from_tytxl(lines, start_line=2)
+
+    def test_start_line_at_end_of_input(self):
+        with pytest.raises(BagSerializationError, match="^line 5: truncated input"):
+            list(Bag.read_tytxl_blocks(["\n", "\n"], count=1, start_line=3))
+
+    def test_start_line_async(self):
+        lines = AsyncLines('{"__cls":"Bag"}\n{"__totalrows":1}\n')
+        with pytest.raises(BagSerializationError, match='^line 11: "__totalrows" is 1'):
+            asyncio.run(Bag.from_tytxl(lines, start_line=10))
+
+    def test_start_line_async_blocks(self):
+        lines = AsyncLines('{"__cls":"Bag"}\n{"__totalrows":0}\nx\n')
+
+        async def run():
+            return [block async for block in Bag.read_tytxl_blocks(lines, start_line=7)]
+
+        with pytest.raises(BagSerializationError, match="^line 9: invalid JSON$"):
+            asyncio.run(run())
+
     def test_header_class_must_be_text(self):
         with pytest.raises(BagSerializationError, match="^line 1: unknown Bag class 1$"):
             Bag.from_tytxl(['{"__cls":1}\n', '{"__totalrows":0}\n'])

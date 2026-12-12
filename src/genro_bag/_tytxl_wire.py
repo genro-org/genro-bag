@@ -13,8 +13,10 @@ Writing
 Reading
     A reader accepts LF, CRLF and a last line without LF. A line that holds
     only JSON whitespace (space, tab, CR, LF) is ignored. Line numbers count
-    from line 1 of the input, ignored lines included. At the end of the input
-    the reader gets ``END_OF_INPUT``, numbered as the line after the last one.
+    from line 1 of the document, ignored lines included. A caller that read the
+    first lines itself gives the number of the first line it passes. At the end
+    of the input the reader gets ``END_OF_INPUT``, numbered as the line after
+    the last one.
 """
 
 from __future__ import annotations
@@ -49,12 +51,13 @@ def decode_tytxl_line(line_number: int, line: str) -> Any:
         raise BagSerializationError(f"line {line_number}: invalid JSON") from err
 
 
-def numbered_records(lines: Iterable[str]) -> Iterator[tuple[int, Any]]:
+def numbered_records(lines: Iterable[str], start_line: int = 1) -> Iterator[tuple[int, Any]]:
     """Yield (line number, JSON value) for each line that is not ignored, then END_OF_INPUT.
 
-    The source is read one line at a time: nothing after the line in use is read.
+    The first line has the number start_line. The source is read one line at a
+    time: nothing after the line in use is read.
     """
-    line_number = 0
+    line_number = start_line - 1
     for line in lines:
         line_number += 1
         if line.strip(JSON_WHITESPACE):
@@ -62,9 +65,11 @@ def numbered_records(lines: Iterable[str]) -> Iterator[tuple[int, Any]]:
     yield line_number + 1, END_OF_INPUT
 
 
-async def numbered_records_async(lines: AsyncIterable[str]) -> AsyncIterator[tuple[int, Any]]:
+async def numbered_records_async(
+    lines: AsyncIterable[str], start_line: int = 1
+) -> AsyncIterator[tuple[int, Any]]:
     """Async form of numbered_records."""
-    line_number = 0
+    line_number = start_line - 1
     async for line in lines:
         line_number += 1
         if line.strip(JSON_WHITESPACE):

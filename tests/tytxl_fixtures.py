@@ -276,7 +276,6 @@ BYTE_CASES = [
     {"name": "all-types", "blocks": [(bag_all_types, None)]},
     {"name": "unicode", "blocks": [(bag_unicode, None)]},
     {"name": "resolvers", "blocks": [(bag_resolvers, None)]},
-    {"name": "resolvers-signed", "blocks": [(bag_resolvers, None)], "signed": True},
     {
         "name": "meta",
         "blocks": [(bag_meta, {"role": "source", "at": date(2026, 1, 15), "n": Decimal("1.5")})],
@@ -294,6 +293,7 @@ DECODE_CASES = [
     {"name": "float-exponent", "bag": bag_float_exponent},
     {"name": "decimal-trailing-zero", "bag": bag_decimal_trailing_zero},
     {"name": "datetime-midnight", "bag": bag_datetime_midnight},
+    {"name": "resolvers-signed", "bag": bag_resolvers, "signed": True},
 ]
 
 # Reading variants: the lines of a byte case written another way.
@@ -463,13 +463,19 @@ def write_fixtures() -> None:
             )
         for case in DECODE_CASES:
             name = case["name"]
+            signed = case.get("signed", False)
             bag = case["bag"]()
             input_name = f"decode/{name}.tytx"
             expected_name = f"decode/{name}.tytxl"
-            _write_bytes(input_name, tytx_text(bag))
-            _write_bytes(expected_name, tytxl_text(bag))
+            _write_bytes(input_name, tytx_text(bag, signed))
+            _write_bytes(expected_name, tytxl_text(bag, None, signed))
             index["decode"].append(  # type: ignore[union-attr]
-                {"name": name, "blocks": [{"input": input_name}], "expected": expected_name}
+                {
+                    "name": name,
+                    "blocks": [{"input": input_name}],
+                    "expected": expected_name,
+                    "signed": signed,
+                }
             )
         for case in FRAMING_CASES:
             name = case["name"]

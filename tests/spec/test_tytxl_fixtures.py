@@ -114,8 +114,11 @@ def test_byte_parity(case):
 
 @pytest.mark.parametrize("case", CASES["decode"], ids=lambda case: case["name"])
 def test_decode_parity(case):
-    blocks = expected_blocks(case)
-    read = list(Bag.read_tytxl_blocks(io.StringIO(read_text(case["expected"]))))
+    with case_clock(case):
+        blocks = expected_blocks(case)
+        read = list(
+            Bag.read_tytxl_blocks(io.StringIO(read_text(case["expected"])), sign_key=case_key(case))
+        )
     assert [(meta, bag_shape(bag)) for meta, bag in read] == [
         (meta, bag_shape(bag)) for meta, bag in blocks
     ]

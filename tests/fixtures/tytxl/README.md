@@ -40,7 +40,8 @@ payload hooks as `Bag`.
   "signing": {"key": "...", "now": 1767225600, "expires_in": 3600},
   "byte": [{"name": "...", "blocks": [{"input": "byte/x.tytx", "meta": {}}],
             "expected": "byte/x.tytxl", "signed": false}],
-  "decode": [{"name": "...", "blocks": [{"input": "..."}], "expected": "decode/x.tytxl"}],
+  "decode": [{"name": "...", "blocks": [{"input": "..."}], "expected": "decode/x.tytxl",
+              "signed": false}],
   "errors": [{"name": "...", "input": "errors/x.tytxl", "reader": "from_tytxl",
               "count": 2, "message": "line 3: ..."}]
 }
@@ -61,22 +62,21 @@ payload hooks as `Bag`.
 
 ### Byte parity (`byte`)
 
-1. Read each block `input` with `from_tytx` (with the signing key when `signed`).
+1. Read each block `input` with `from_tytx`.
 2. Write each Bag with `to_tytxl`, with its `meta` decoded from TYTX.
 3. Join the lines of all blocks. The result must equal the `expected` bytes.
 4. Read `expected` with `read_tytxl_blocks`. Each block must give the same
    Bag and the same metadata as step 1.
-
-In a signed case, steps 1 to 4 run with the clock at `signing.now`. A library
-without signing (genro-bag-js, genro-bag-rs) keeps the signed tokens unchanged
-and does steps 1 to 4 without the key.
 
 ### Decode parity (`decode`)
 
 Read `expected` with `read_tytxl_blocks`. Each block must give the same Bag as
 its `input` read with `from_tytx`. Do not compare bytes: these values have no
 text that is equal in all languages (see "Canonical writing" in
-`docs/bag/tytxl.md`). The cases `crlf`, `no-final-lf` and `blank-lines` are
+`docs/bag/tytxl.md`). In a signed case, read with the signing key and with
+the clock at `signing.now`. A library without signing (genro-bag-js,
+genro-bag-rs) reads it without the key and keeps the tokens unchanged. The
+cases `crlf`, `no-final-lf` and `blank-lines` are
 the lines of `byte/plain.tytxl` written another way.
 
 ### Errors (`errors`)
@@ -93,8 +93,9 @@ U+2028, U+2029 or other characters (for example Python `str.splitlines`):
 ## Signed cases
 
 The signed token holds zlib data. Its bytes depend on the zlib library of the
-Python build that writes it. The fixtures were written with the zlib of
-CPython 3.12 on macOS.
+Python build that writes it. For this reason `resolvers-signed` is a
+decode-parity case. Its files were written with the zlib of CPython 3.12 on
+macOS.
 
 ## Folder hash
 

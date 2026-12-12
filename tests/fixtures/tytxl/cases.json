@@ -136,16 +136,6 @@
       "signed": false
     },
     {
-      "name": "resolvers-signed",
-      "blocks": [
-        {
-          "input": "byte/resolvers-signed.tytx"
-        }
-      ],
-      "expected": "byte/resolvers-signed.tytxl",
-      "signed": true
-    },
-    {
       "name": "meta",
       "blocks": [
         {
@@ -188,7 +178,8 @@
           "input": "decode/integral-float.tytx"
         }
       ],
-      "expected": "decode/integral-float.tytxl"
+      "expected": "decode/integral-float.tytxl",
+      "signed": false
     },
     {
       "name": "negative-zero",
@@ -197,7 +188,8 @@
           "input": "decode/negative-zero.tytx"
         }
       ],
-      "expected": "decode/negative-zero.tytxl"
+      "expected": "decode/negative-zero.tytxl",
+      "signed": false
     },
     {
       "name": "integer-keys",
@@ -206,7 +198,8 @@
           "input": "decode/integer-keys.tytx"
         }
       ],
-      "expected": "decode/integer-keys.tytxl"
+      "expected": "decode/integer-keys.tytxl",
+      "signed": false
     },
     {
       "name": "float-exponent",
@@ -215,7 +208,8 @@
           "input": "decode/float-exponent.tytx"
         }
       ],
-      "expected": "decode/float-exponent.tytxl"
+      "expected": "decode/float-exponent.tytxl",
+      "signed": false
     },
     {
       "name": "decimal-trailing-zero",
@@ -224,7 +218,8 @@
           "input": "decode/decimal-trailing-zero.tytx"
         }
       ],
-      "expected": "decode/decimal-trailing-zero.tytxl"
+      "expected": "decode/decimal-trailing-zero.tytxl",
+      "signed": false
     },
     {
       "name": "datetime-midnight",
@@ -233,7 +228,18 @@
           "input": "decode/datetime-midnight.tytx"
         }
       ],
-      "expected": "decode/datetime-midnight.tytxl"
+      "expected": "decode/datetime-midnight.tytxl",
+      "signed": false
+    },
+    {
+      "name": "resolvers-signed",
+      "blocks": [
+        {
+          "input": "decode/resolvers-signed.tytx"
+        }
+      ],
+      "expected": "decode/resolvers-signed.tytxl",
+      "signed": true
     },
     {
       "name": "crlf",

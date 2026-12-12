@@ -109,8 +109,8 @@ Example:
   A reader that reads the first lines of a document itself (for example an
   envelope line) gives the number of the next line, so that error line
   numbers count from line 1 of the document.
-- `sign_key` goes to every block. JS keeps signed tokens opaque and takes no
-  key on read. Rust has no signing.
+- `sign_key` goes to every block. JS takes the same key as `signKey`; without
+  it, a signed resolver token stays opaque. Rust has no signing.
 - The JS helper `linesFromStream(readableStream)` splits UTF-8 bytes into
   lines. It handles a character split across chunks, and CRLF.
 

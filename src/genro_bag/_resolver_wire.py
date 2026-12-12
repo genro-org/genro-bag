@@ -133,7 +133,8 @@ def encode_resolver(
             parameters.
     """
     try:
-        payload = json.dumps(resolver.serialize())
+        # Same bytes as JSON.stringify in genro-bag-js: no spaces, non-ASCII as is.
+        payload = json.dumps(resolver.serialize(), ensure_ascii=False, separators=(",", ":"))
     except (TypeError, ValueError) as err:
         raise BagSerializationError(
             f"{where or type(resolver).__name__} holds a "

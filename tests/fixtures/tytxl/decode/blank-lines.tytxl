@@ -1,0 +1,11 @@
+{"__cls":"Bag"}
+ 
+[[],"name","field","Alice",{"role":"admin"}]
+	
+
+[[],"count",null,42,{}]
+[[],"config",null,"::X",{}]
+[["config"],"debug",null,true,{}]
+[["config"],"port",null,8080,{}]
+[["config"],"host",null,"localhost",{"secure":false}]
+{"__totalrows":6}

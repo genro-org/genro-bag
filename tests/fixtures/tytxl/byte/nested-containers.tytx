@@ -1,0 +1,1 @@
+{"rows":[[[],"list",null,[1,"two","3.5::N",["2026-01-15::D"]],{}],[[],"dict",null,{"a":1,"b":{"c":"d::e::T"}},{}],[[],"bag_in_dict",null,{"inner":"{\"rows\":[[[],\"x\",null,1,{}]]}::X"},{}],[[],"attr_list",null,"v",{"items":[1,2,{"k":"0.5::N"}]}]]}::JS::X

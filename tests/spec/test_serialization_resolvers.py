@@ -24,7 +24,7 @@ Contract:
 ### Round-trip, 3 formats x 2 positions
 1. XML   value / attribute
 2. JSON  value / attribute
-3. TYTX  value / attribute (also compact)
+3. TYTX  value / attribute
 4. Nested Bag                          recursive resolver
 5. value + attribute on same node
 
@@ -121,12 +121,6 @@ class TestRoundTripValueSide:
         b = Bag()
         b["id"] = UuidResolver("uuid4")
         back = Bag.from_tytx(b.to_tytx())
-        assert isinstance(back.get_resolver("id"), UuidResolver)
-
-    def test_tytx_compact(self):
-        b = Bag()
-        b["id"] = UuidResolver("uuid4")
-        back = Bag.from_tytx(b.to_tytx(compact=True))
         assert isinstance(back.get_resolver("id"), UuidResolver)
 
     def test_resolved_value_still_works(self):

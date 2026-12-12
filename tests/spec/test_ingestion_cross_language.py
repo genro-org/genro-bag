@@ -51,25 +51,24 @@ def test_native_conversion_parity(source, recursive):
 
 
 @pytest.mark.parametrize('transport', ['json', 'msgpack'])
-@pytest.mark.parametrize('compact', [False, True])
-def test_python_js_python_marked_bag_and_signed_resolver(transport, compact):
+def test_python_js_python_marked_bag_and_signed_resolver(transport):
     bag = Bag({'a.b': {'?literal': [1, 2]}})
     bag.set_item('date', datetime(2026, 10, 3, 9, 30, tzinfo=UTC))
     bag.set_item('decimal', Decimal('12.30'), _attributes={'caption': 'amount'}, node_tag='number')
     bag.set_item('binary', b'hello')
     bag.set_item('kept', [{'label': 'ordinary', 'value': 1}])
     bag.set_item('resolver', IngestionResolver())
-    wire = bag.to_tytx(transport, compact=compact, sign_key='server-only')
+    wire = bag.to_tytx(transport, sign_key='server-only')
     result = run_js('''
         import {Bag} from './src/index.js';
         let text=''; for await (const chunk of process.stdin) text+=chunk;
-        const {wire,transport,compact}=JSON.parse(text);
+        const {wire,transport}=JSON.parse(text);
         const input=transport==='msgpack'?new Uint8Array(Buffer.from(wire,'base64')):wire;
         const bag=Bag.fromTytx(input,transport);
-        const output=bag.toTytx(transport,compact);
+        const output=bag.toTytx(transport);
         process.stdout.write(JSON.stringify(transport==='msgpack'?Buffer.from(output).toString('base64'):output));
     ''', {'wire': base64.b64encode(wire).decode() if isinstance(wire, bytes) else wire,
-          'transport': transport, 'compact': compact})
+          'transport': transport})
     restored = Bag.from_tytx(base64.b64decode(result) if transport == 'msgpack' else result,
                              transport, sign_key='server-only')
     assert restored.keys() == bag.keys()

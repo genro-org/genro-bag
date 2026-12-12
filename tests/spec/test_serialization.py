@@ -24,7 +24,6 @@ equivalent Bag for format's expected values.
 
 9.  to_tytx / from_tytx              JSON and msgpack roundtrip
 10. to_tytx filename                 write to file
-11. to_tytx compact mode             parent paths as numeric codes
 12. to_tytx preserves types          int / float / None / bytes
 13. to_tytx preserves attr and node_tag
 
@@ -329,25 +328,6 @@ class TestToTytxFile:
         src = Bag({"a": 1})
         src.to_tytx(filename=str(tmp_path / "out"), transport="msgpack")
         assert (tmp_path / "out.bag.mp").is_file()
-
-
-# =============================================================================
-# 11. to_tytx - compact mode
-# =============================================================================
-
-
-class TestToTytxCompact:
-    def test_compact_roundtrip(self):
-        """compact=True preserves the structure through the roundtrip."""
-        src = Bag()
-        src["a.b.c"] = 42
-        src["a.b.d"] = "x"
-        src["e"] = 1
-        data = src.to_tytx(transport="json", compact=True)
-        restored = Bag.from_tytx(data, transport="json")  # type: ignore[arg-type]
-        assert restored.get_item("a.b.c") == 42
-        assert restored.get_item("a.b.d") == "x"
-        assert restored.get_item("e") == 1
 
 
 # =============================================================================

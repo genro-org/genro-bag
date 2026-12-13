@@ -1,0 +1,371 @@
+{
+  "signing": {
+    "key": "tytxl-fixture-key",
+    "now": 1767225600,
+    "expires_in": 3600
+  },
+  "byte": [
+    {
+      "name": "plain",
+      "blocks": [
+        {
+          "input": "byte/plain.tytx"
+        }
+      ],
+      "expected": "byte/plain.tytxl",
+      "signed": false
+    },
+    {
+      "name": "empty",
+      "blocks": [
+        {
+          "input": "byte/empty.tytx"
+        }
+      ],
+      "expected": "byte/empty.tytxl",
+      "signed": false
+    },
+    {
+      "name": "subclass-root",
+      "blocks": [
+        {
+          "input": "byte/subclass-root.tytx"
+        }
+      ],
+      "expected": "byte/subclass-root.tytxl",
+      "signed": false
+    },
+    {
+      "name": "branch-subclasses",
+      "blocks": [
+        {
+          "input": "byte/branch-subclasses.tytx"
+        }
+      ],
+      "expected": "byte/branch-subclasses.tytxl",
+      "signed": false
+    },
+    {
+      "name": "suffix-branches",
+      "blocks": [
+        {
+          "input": "byte/suffix-branches.tytx"
+        }
+      ],
+      "expected": "byte/suffix-branches.tytxl",
+      "signed": false
+    },
+    {
+      "name": "plain-under-subclass",
+      "blocks": [
+        {
+          "input": "byte/plain-under-subclass.tytx"
+        }
+      ],
+      "expected": "byte/plain-under-subclass.tytxl",
+      "signed": false
+    },
+    {
+      "name": "literal-colons",
+      "blocks": [
+        {
+          "input": "byte/literal-colons.tytx"
+        }
+      ],
+      "expected": "byte/literal-colons.tytxl",
+      "signed": false
+    },
+    {
+      "name": "dotted-labels",
+      "blocks": [
+        {
+          "input": "byte/dotted-labels.tytx"
+        }
+      ],
+      "expected": "byte/dotted-labels.tytxl",
+      "signed": false
+    },
+    {
+      "name": "nested-containers",
+      "blocks": [
+        {
+          "input": "byte/nested-containers.tytx"
+        }
+      ],
+      "expected": "byte/nested-containers.tytxl",
+      "signed": false
+    },
+    {
+      "name": "null",
+      "blocks": [
+        {
+          "input": "byte/null.tytx"
+        }
+      ],
+      "expected": "byte/null.tytxl",
+      "signed": false
+    },
+    {
+      "name": "all-types",
+      "blocks": [
+        {
+          "input": "byte/all-types.tytx"
+        }
+      ],
+      "expected": "byte/all-types.tytxl",
+      "signed": false
+    },
+    {
+      "name": "unicode",
+      "blocks": [
+        {
+          "input": "byte/unicode.tytx"
+        }
+      ],
+      "expected": "byte/unicode.tytxl",
+      "signed": false
+    },
+    {
+      "name": "resolvers",
+      "blocks": [
+        {
+          "input": "byte/resolvers.tytx"
+        }
+      ],
+      "expected": "byte/resolvers.tytxl",
+      "signed": false
+    },
+    {
+      "name": "meta",
+      "blocks": [
+        {
+          "input": "byte/meta.tytx",
+          "meta": {
+            "role": "source",
+            "at": "2026-01-15::D",
+            "n": "1.5::N"
+          }
+        }
+      ],
+      "expected": "byte/meta.tytxl",
+      "signed": false
+    },
+    {
+      "name": "two-blocks",
+      "blocks": [
+        {
+          "input": "byte/two-blocks.1.tytx",
+          "meta": {
+            "role": "source"
+          }
+        },
+        {
+          "input": "byte/two-blocks.2.tytx",
+          "meta": {
+            "role": "data"
+          }
+        }
+      ],
+      "expected": "byte/two-blocks.tytxl",
+      "signed": false
+    }
+  ],
+  "decode": [
+    {
+      "name": "integral-float",
+      "blocks": [
+        {
+          "input": "decode/integral-float.tytx"
+        }
+      ],
+      "expected": "decode/integral-float.tytxl",
+      "signed": false
+    },
+    {
+      "name": "negative-zero",
+      "blocks": [
+        {
+          "input": "decode/negative-zero.tytx"
+        }
+      ],
+      "expected": "decode/negative-zero.tytxl",
+      "signed": false
+    },
+    {
+      "name": "integer-keys",
+      "blocks": [
+        {
+          "input": "decode/integer-keys.tytx"
+        }
+      ],
+      "expected": "decode/integer-keys.tytxl",
+      "signed": false
+    },
+    {
+      "name": "float-exponent",
+      "blocks": [
+        {
+          "input": "decode/float-exponent.tytx"
+        }
+      ],
+      "expected": "decode/float-exponent.tytxl",
+      "signed": false
+    },
+    {
+      "name": "decimal-trailing-zero",
+      "blocks": [
+        {
+          "input": "decode/decimal-trailing-zero.tytx"
+        }
+      ],
+      "expected": "decode/decimal-trailing-zero.tytxl",
+      "signed": false
+    },
+    {
+      "name": "datetime-midnight",
+      "blocks": [
+        {
+          "input": "decode/datetime-midnight.tytx"
+        }
+      ],
+      "expected": "decode/datetime-midnight.tytxl",
+      "signed": false
+    },
+    {
+      "name": "resolvers-signed",
+      "blocks": [
+        {
+          "input": "decode/resolvers-signed.tytx"
+        }
+      ],
+      "expected": "decode/resolvers-signed.tytxl",
+      "signed": true
+    },
+    {
+      "name": "crlf",
+      "blocks": [
+        {
+          "input": "byte/plain.tytx"
+        }
+      ],
+      "expected": "decode/crlf.tytxl"
+    },
+    {
+      "name": "no-final-lf",
+      "blocks": [
+        {
+          "input": "byte/plain.tytx"
+        }
+      ],
+      "expected": "decode/no-final-lf.tytxl"
+    },
+    {
+      "name": "blank-lines",
+      "blocks": [
+        {
+          "input": "byte/plain.tytx"
+        }
+      ],
+      "expected": "decode/blank-lines.tytxl"
+    }
+  ],
+  "errors": [
+    {
+      "name": "empty-input",
+      "input": "errors/empty-input.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 1: truncated input: end of input before a block header"
+    },
+    {
+      "name": "only-blank-lines",
+      "input": "errors/only-blank-lines.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 4: truncated input: end of input before a block header"
+    },
+    {
+      "name": "missing-header",
+      "input": "errors/missing-header.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 1: missing block header: expected an object with \"__cls\""
+    },
+    {
+      "name": "header-without-cls",
+      "input": "errors/header-without-cls.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 1: missing block header: expected an object with \"__cls\""
+    },
+    {
+      "name": "unknown-class",
+      "input": "errors/unknown-class.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 2: unknown Bag class \"Nope\""
+    },
+    {
+      "name": "invalid-json",
+      "input": "errors/invalid-json.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 2: invalid JSON"
+    },
+    {
+      "name": "row-four-items",
+      "input": "errors/row-four-items.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 2: row is not an array of 5 items"
+    },
+    {
+      "name": "row-object",
+      "input": "errors/row-object.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 2: row is not an array of 5 items"
+    },
+    {
+      "name": "unknown-parent",
+      "input": "errors/unknown-parent.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 3: unknown parent [\"missing\"]"
+    },
+    {
+      "name": "parent-not-array",
+      "input": "errors/parent-not-array.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 2: unknown parent \"\""
+    },
+    {
+      "name": "header-inside-block",
+      "input": "errors/header-inside-block.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 3: header inside a block"
+    },
+    {
+      "name": "wrong-totalrows",
+      "input": "errors/wrong-totalrows.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 3: \"__totalrows\" is 2, rows read: 1"
+    },
+    {
+      "name": "missing-totalrows",
+      "input": "errors/missing-totalrows.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 3: truncated input: end of input before \"__totalrows\""
+    },
+    {
+      "name": "truncated",
+      "input": "errors/truncated.tytxl",
+      "reader": "from_tytxl",
+      "message": "line 4: truncated input: end of input before \"__totalrows\""
+    },
+    {
+      "name": "blocks-trailing-row",
+      "input": "errors/blocks-trailing-row.tytxl",
+      "reader": "read_tytxl_blocks",
+      "message": "line 3: missing block header: expected an object with \"__cls\""
+    },
+    {
+      "name": "blocks-count-missing-block",
+      "input": "errors/blocks-count-missing-block.tytxl",
+      "reader": "read_tytxl_blocks",
+      "count": 2,
+      "message": "line 3: truncated input: end of input before a block header"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "genro-bag"
-version = "0.31.0"
+version = "0.32.0"
 description = "Modernized bag system for the Genropy framework - hierarchical data container with XML serialization"
 readme = "README.md"
 license = "Apache-2.0"
@@ -35,7 +35,7 @@ classifiers = [
 ]
 dependencies = [
     "genro-toolbox>=0.21.0",
-    "genro-tytx>=0.16.2",
+    "genro-tytx>=0.16.4",
     "httpx>=0.28.0",
 ]
 

@@ -79,12 +79,11 @@ def test_cycles_and_repeated_references():
 
 
 @pytest.mark.parametrize("transport", ["json", "msgpack"])
-@pytest.mark.parametrize("compact", [False, True])
-def test_literal_labels_and_structure_roundtrip(transport, compact):
+def test_literal_labels_and_structure_roundtrip(transport):
     data = {"a.b": {"c": 1}, "a": {"b.c": 2}, "?attr": 3, "#0": 4, "": 5,
             "__proto__": 6, "constructor": 7, "literal::X": {"leaf::N": 9}}
     original = Bag(data)
-    decoded = Bag.from_tytx(original.to_tytx(transport, compact=compact), transport)
+    decoded = Bag.from_tytx(original.to_tytx(transport), transport)
     assert decoded.keys() == list(data)
     assert decoded._nodes["a.b"].value["c"] == 1
     assert decoded["a"]._nodes["b.c"].value == 2

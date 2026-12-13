@@ -1,0 +1,6 @@
+{"__cls":"Bag"}
+[[],"a::b::T","t::T::T","c::d::T",{"k::x":"v::N::T"}]
+[[],"x::X::T",null,"::X",{}]
+[["x::X::T"],"leaf::N::T",null,"::D::T",{}]
+[[],"plain",null,"::X::T",{}]
+{"__totalrows":4}

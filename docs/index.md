@@ -104,6 +104,7 @@ bag/basic-usage
 bag/paths-and-access
 bag/attributes
 bag/serialization
+bag/tytxl
 bag/extending
 bag/examples
 bag/faq

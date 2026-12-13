@@ -89,6 +89,7 @@ bag2 = Bag.from_tytx(tytx)
 - [Paths and Access](paths-and-access.md) — Query syntax, traversal
 - [Attributes](attributes.md) — Metadata patterns
 - [Serialization](serialization.md) — XML, JSON, TYTX formats
+- [.tytxl](tytxl.md) — Bag blocks as TYTX Lines (JSON Lines)
 - [Extending Bag and BagNode](extending.md) — Subclassing, mixins, custom node types
 - [Examples](examples.md) — Practical patterns
 - [FAQ](faq.md) — Common questions

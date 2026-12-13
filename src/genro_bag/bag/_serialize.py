@@ -11,10 +11,11 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 from xml.sax import saxutils
 
 from genro_tytx import to_tytx as tytx_encode
+from genro_tytx import to_tytx_iter
 
 from genro_bag._resolver_wire import (
     _encode_sign_key,
@@ -22,7 +23,13 @@ from genro_bag._resolver_wire import (
     encode_resolver,
     has_nested_resolver,
 )
-from genro_bag._subtype_wire import CLS_ATTRIBUTE, get_cls_marker, get_inherited_class
+from genro_bag._subtype_wire import (
+    CLS_ATTRIBUTE,
+    get_cls_marker,
+    get_inherited_class,
+    get_subtype_name,
+)
+from genro_bag._tytxl_wire import META_KEY, TOTALROWS_KEY, encode_tytxl_line
 from genro_bag.bag._exceptions import BagSerializationError
 
 if TYPE_CHECKING:
@@ -35,8 +42,8 @@ _INVALID_XML_TAG_CHARS = re.compile(r"[^\w.]", re.ASCII)
 class BagSerializer:
     """Mixin providing serialization instance methods for Bag.
 
-    Supports to_xml (with optional pretty-print), to_tytx (compact typed
-    text format), and to_json output formats.
+    Supports to_xml (with optional pretty-print), to_tytx (typed text
+    format), to_tytxl (typed JSON Lines) and to_json output formats.
     """
 
     if TYPE_CHECKING:
@@ -276,7 +283,6 @@ class BagSerializer:
         self,
         transport: Literal["json", "msgpack"] = "json",
         filename: str | None = None,
-        compact: bool = False,
         sign_key: str | None = None,
         expires_in: int | None = None,
     ) -> str | bytes | None:
@@ -297,9 +303,6 @@ class BagSerializer:
             filename: Optional filename to write to. Extension is added
                 automatically based on transport (.bag.json, .bag.mp).
                 If None, returns the serialized data.
-            compact: Serialization mode:
-                - False (default): Parent paths as arrays of literal label segments.
-                - True: Parent paths as numeric codes (0, 1, 2...).
             sign_key: Secret key. When given, resolver payloads are signed —
                 use it whenever the data may come back from an untrusted party.
             expires_in: Lifetime in seconds for the signatures.
@@ -315,7 +318,7 @@ class BagSerializer:
                 value (node value or attribute) carries a resolver — that
                 path goes through the type registry and cannot be signed.
         """
-        payload = self._to_tytx_payload(compact, sign_key, expires_in)
+        payload = self._to_tytx_payload(sign_key, expires_in)
         suffix = type(self).__tytx_suffix__
         if transport == "json":
             result = f"{payload}::{suffix}"
@@ -335,7 +338,7 @@ class BagSerializer:
         return result
 
 
-    def _to_tytx_payload(self, compact=False, sign_key=None, expires_in=None) -> str:
+    def _to_tytx_payload(self, sign_key=None, expires_in=None) -> str:
         """Registry hook: Bag rows without the outer type marker.
 
         Without an explicit ``sign_key``, the key of an active
@@ -345,20 +348,25 @@ class BagSerializer:
             context = _encode_sign_key.get()
             if context is not None:
                 sign_key, expires_in = context
-        paths = {} if compact else None
-        rows = [
-            (self._wire_value(parent), self._wire_value(label), self._wire_value(tag), value, attr)
-            for parent, label, tag, value, attr in self._node_flattener(paths, sign_key, expires_in)
-        ]
-        data = {"rows": rows}
-        if paths is not None:
-            data["paths"] = {str(k): self._wire_value(v) for k, v in paths.items()}
+        data: dict[str, Any] = {"rows": list(self._tytx_rows(sign_key, expires_in))}
         root_class = type(self)
         marker = get_cls_marker(root_class, get_inherited_class(None, root_class.__tytx_suffix__))
         if marker is not None:
             data[CLS_ATTRIBUTE] = marker
         return tytx_encode(data)
 
+
+    def _tytx_rows(
+        self, sign_key: str | None = None, expires_in: int | None = None
+    ) -> Iterator[tuple[list[str], str, str | None, Any, dict]]:
+        """Yield the rows of to_tytx and to_tytxl, one at a time.
+
+        The flattener quotes value and attr. Here _wire_value quotes the
+        parent path, the label and the tag. The caller does the one TYTX
+        encoding of the row.
+        """
+        for parent, label, tag, value, attr in self._node_flattener(sign_key, expires_in):
+            yield (self._wire_value(parent), self._wire_value(label), self._wire_value(tag), value, attr)
 
     @staticmethod
     def _wire_value(value):
@@ -373,10 +381,9 @@ class BagSerializer:
 
     def _node_flattener(
         self,
-        path_registry: dict[int, list[str]] | None = None,
         sign_key: str | None = None,
         expires_in: int | None = None,
-    ) -> Iterator[tuple[list[str] | int | None, str, str | None, Any, dict]]:
+    ) -> Iterator[tuple[list[str], str, str | None, Any, dict]]:
         """Expand each node into (parent, label, tag, value, attr) tuples.
 
         Traverses static structural nodes and emits a flat tuple suitable
@@ -389,27 +396,18 @@ class BagSerializer:
             - "::RSLV:<payload>" for a node's own resolver
 
         Args:
-            path_registry: Optional dict to enable compact mode.
-                - If None: parent is a label-segment list (normal mode)
-                - If dict: parent is numeric code, dict populated with
-                  {code: full_path} mappings for branches
             sign_key: Secret key for signing resolver payloads.
             expires_in: Lifetime in seconds for the signatures.
 
         Yields:
             tuple: (parent, label, tag, value, attr) where:
-                - parent: label-segment list or int code (None for root-level)
+                - parent: label-segment list, [] at the root
                 - label: node's label
                 - tag: node's tag or None
                 - value: "::<suffix>" for Bag branches, "::NN" for None, "::RSLV:..." for a
                   resolver, else raw value
                 - attr: dict of node attributes, resolvers encoded
         """
-        compact = path_registry is not None
-        if compact:
-            path_to_code: dict[tuple[str, ...], int] = {}
-            code_counter = 0
-
         def nodes(bag, prefix=()):
             for node in bag:
                 path = (*prefix, node.label)
@@ -458,17 +456,52 @@ class BagSerializer:
             if branch_cls is not None:
                 attr[CLS_ATTRIBUTE] = branch_cls
 
-            if compact:
-                parent_ref = path_to_code.get(parent_path) if parent_path else None
-                yield (parent_ref, node.label, node.node_tag, value, attr)
+            yield (list(parent_path), node.label, node.node_tag, value, attr)
 
-                if hasattr(node_value, "traverse") and hasattr(node_value, "_nodes"):
-                    path_to_code[path] = code_counter
-                    assert path_registry is not None
-                    path_registry[code_counter] = list(path)
-                    code_counter += 1
-            else:
-                yield (list(parent_path), node.label, node.node_tag, value, attr)
+    # ==================== to_tytxl ====================
+
+    def to_tytxl(
+        self,
+        meta: dict | None = None,
+        sign_key: str | None = None,
+        expires_in: int | None = None,
+    ) -> Iterator[str]:
+        """Serialize the Bag as one ``.tytxl`` block, one line at a time.
+
+        The block is a header ``{"__cls":...}``, one row per node (the rows
+        of to_tytx), and a closing ``{"__totalrows":N}``. Each line is
+        canonical JSON and ends with LF. See ``docs/bag/tytxl.md``.
+
+        Args:
+            meta: Metadata for the header, written as ``__meta`` only when
+                given. Values are TYTX-typed.
+            sign_key: Secret key. When given, resolver payloads are signed.
+            expires_in: Lifetime in seconds for the signatures.
+
+        Yields:
+            The lines of the block.
+
+        Raises:
+            BagSerializationError: If the root class has a TYTX suffix other
+                than "X", or is not in the subtype dictionary of "X". Also
+                for the resolver cases of to_tytx.
+        """
+        root_class = type(self)
+        if root_class.__tytx_suffix__ != "X":
+            raise BagSerializationError(
+                f"{root_class.__name__} has TYTX suffix {root_class.__tytx_suffix__!r}: "
+                "only a root of suffix 'X' can be written as a .tytxl block"
+            )
+        header: dict[str, Any] = {CLS_ATTRIBUTE: get_subtype_name(root_class)}
+        if meta is not None:
+            header[META_KEY] = meta
+        for record in cast(Iterator[Any], to_tytx_iter([header])):
+            yield encode_tytxl_line(record)
+        totalrows = 0
+        for row in cast(Iterator[Any], to_tytx_iter(self._tytx_rows(sign_key, expires_in))):
+            yield encode_tytxl_line(row)
+            totalrows += 1
+        yield encode_tytxl_line({TOTALROWS_KEY: totalrows})
 
     # ==================== to_json ====================
 

@@ -38,8 +38,8 @@ def subtypes():
     set_subtype_dict("X", before)
 
 
-def roundtrip(bag, transport="json", compact=False, cls=Bag):
-    return cls.from_tytx(bag.to_tytx(transport, compact=compact), transport)
+def roundtrip(bag, transport="json", cls=Bag):
+    return cls.from_tytx(bag.to_tytx(transport), transport)
 
 
 class TestRegistration:
@@ -88,15 +88,14 @@ class TestRoot:
 @pytest.mark.usefixtures("subtypes")
 class TestBranches:
     @pytest.mark.parametrize("transport", ["json", "msgpack"])
-    @pytest.mark.parametrize("compact", [False, True])
-    def test_mixed_tree(self, transport, compact):
+    def test_mixed_tree(self, transport):
         tree = Source()
         tree.set_item("body", Source(), _attributes={"k": 1})
         tree.set_item("body.data", Bag())
         tree.set_item("body.data.value", 42)
         tree.set_item("body.data.page", Page())
         tree.set_item("body.data.page.inner", Page())
-        result = roundtrip(tree, transport, compact)
+        result = roundtrip(tree, transport)
         assert type(result) is Source
         assert type(result["body"]) is Source
         assert type(result["body.data"]) is Bag

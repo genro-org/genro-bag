@@ -41,14 +41,13 @@ class TestTypedBranches:
             )
 
     @pytest.mark.parametrize("transport", ["json", "msgpack"])
-    @pytest.mark.parametrize("compact", [False, True])
-    def test_mixed_tree(self, transport, compact):
+    def test_mixed_tree(self, transport):
         tree = TypedBranch()
         tree.set_item("source", TypedBranch(), node_tag="div")
         tree.set_item("source.data", Bag(), _attributes={"hidden": False})
         tree.set_item("source.data.value", 42)
         tree.set_item("source.data.nested", TypedBranch())
-        result = TypedBranch.from_tytx(tree.to_tytx(transport, compact=compact), transport)
+        result = TypedBranch.from_tytx(tree.to_tytx(transport), transport)
         assert type(result) is TypedBranch
         assert type(result["source"]) is TypedBranch
         assert type(result["source.data"]) is Bag
@@ -82,13 +81,9 @@ class ScalarWithDecoder:
 
 
 @pytest.mark.parametrize("transport", ["json", "msgpack"])
-@pytest.mark.parametrize(
-    "paths,parent", [(None, "missing"), ({"0": "branch"}, 99), ({}, 0), (None, 0)]
-)
-def test_missing_parent(transport, paths, parent):
+@pytest.mark.parametrize("parent", ["missing", ["missing"], 99, 0])
+def test_missing_parent(transport, parent):
     data = {"rows": [[parent, "child", None, 42, {}]]}
-    if paths is not None:
-        data["paths"] = paths
     with pytest.raises(BagSerializationError):
         Bag.from_tytx(marked_rows(data, transport), transport)
 

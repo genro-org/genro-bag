@@ -8,6 +8,24 @@ Breaking changes of older versions are in [BREAKING_CHANGES.md](BREAKING_CHANGES
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-13
+
+### Changed
+
+- **Breaking:** `to_tytx` has no `compact` parameter, and `from_tytx` does not read the `paths` dictionary of compact payloads.
+  Remove the `compact` argument. To make the text smaller, use compression (gzip).
+- The unsigned resolver payload is JSON without spaces, with non-ASCII characters as UTF-8.
+  The bytes are equal to genro-bag-js.
+- The package requires `genro-tytx>=0.16.4`.
+
+### Added
+
+- The `.tytxl` format: a Bag as JSON lines (`docs/bag/tytxl.md`).
+  A block is a header `{"__cls": ...}`, one row per node, and the end line `{"__totalrows": N}`.
+- `Bag.to_tytxl(meta, sign_key, expires_in)` writes one block, one line at a time.
+- `Bag.from_tytxl(lines, sign_key, start_line)` reads one block from sync or async lines.
+  `Bag.read_tytxl_blocks` reads the blocks of a document. Errors give the line number.
+
 ## [0.31.0] - 2026-12-11
 
 ### Changed
@@ -23,5 +41,6 @@ Breaking changes of older versions are in [BREAKING_CHANGES.md](BREAKING_CHANGES
   An empty key raises `ValueError`.
 - New exports: `RESOLVER_MARKER`, `encode_resolver`, `decode_resolver`, `sign_resolvers`.
 
-[Unreleased]: https://github.com/genro-org/genro-bag/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/genro-org/genro-bag/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/genro-org/genro-bag/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/genro-org/genro-bag/compare/v0.30.0...v0.31.0

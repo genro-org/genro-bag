@@ -1,5 +1,15 @@
 # Breaking changes
 
+## 0.32.0 — no compact mode in to_tytx (gramlot#290)
+
+`to_tytx(transport, filename, compact, sign_key, expires_in)` has no `compact`
+parameter. The compact payload (numeric parent codes and `paths`) is not
+written, and `from_tytx` does not read it.
+
+- Remove the `compact` argument from the calls of `to_tytx`.
+- To make the text smaller, use compression (gzip).
+- New: `to_tytxl`, `from_tytxl` and `read_tytxl_blocks` (see `docs/bag/tytxl.md`).
+
 ## 0.29.0 — resolver inputs and one-off reads
 
 ### Read-time resolver kwargs are a one-off read (#75)

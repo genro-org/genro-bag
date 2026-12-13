@@ -1,0 +1,7 @@
+{"__cls":"FixtureSource"}
+[[],"page","page","::X",{"__cls":"FixturePage"}]
+[["page"],"text",null,"hello",{}]
+[["page"],"inner",null,"::X",{"__cls":"FixtureSource"}]
+[["page","inner"],"leaf",null,1,{}]
+[[],"sibling",null,"::X",{}]
+{"__totalrows":5}

@@ -21,7 +21,7 @@ class OpenApiResolver(BagResolver):
     operation includes a UrlResolver for easy invocation.
 
     Parameters (class_args):
-        url: URL to the OpenAPI spec (JSON format).
+        url: URL to the OpenAPI spec (JSON or YAML).
 
     Parameters (class_kwargs):
         cache_time: Cache duration. Default -1 (infinite cache).
@@ -88,8 +88,29 @@ class OpenApiResolver(BagResolver):
             response = client.get(url, timeout=timeout)
             response.raise_for_status()
 
-        spec_bag = Bag.from_tytx(response.text)
+        media_type = response.headers.get("content-type", "").partition(";")[0].strip().lower()
+        path = urlparse(url).path.lower()
+        text = response.text
+        if (
+            path.endswith((".yaml", ".yml"))
+            or media_type.endswith(("/yaml", "/x-yaml", "+yaml"))
+            or (
+                not media_type.endswith(("/json", "+json"))
+                and not path.endswith(".json")
+                and not text.lstrip().startswith(("{", "["))
+            )
+        ):
+            spec_bag = Bag.from_yaml(text)
+        else:
+            spec_bag = Bag.from_tytx(text)
         return self._build_bag(spec_bag)
+
+    def _server_url(self, servers: Bag | None) -> str:
+        """Resolve the first server relative to the specification URL."""
+        if not servers:
+            return ""
+        server_url = servers["#0.url"]
+        return urljoin(self.url, server_url).rstrip("/") if server_url else ""
 
     def _build_bag(self, spec: Bag) -> Bag:
         result = Bag()
@@ -113,23 +134,6 @@ class OpenApiResolver(BagResolver):
         # servers
         if spec["servers"]:
             result["servers"] = spec["servers"]
-
-        # Get base URL - resolve relative server URLs against the spec URL
-        spec_url = self.url
-        servers = spec["servers"]
-        base_url = ""
-        if servers:
-            first_server = servers[servers.keys()[0]]
-            if first_server:
-                server_url = (first_server["url"] or "").rstrip("/")
-                # If server URL is relative, resolve against spec URL
-                if server_url.startswith("/"):
-                    parsed = urlparse(spec_url)
-                    base_url = f"{parsed.scheme}://{parsed.netloc}{server_url}"
-                elif not server_url.startswith("http"):
-                    base_url = urljoin(spec_url, server_url)
-                else:
-                    base_url = server_url
 
         # Build api Bag with tags
         api_bag = Bag()
@@ -158,14 +162,15 @@ class OpenApiResolver(BagResolver):
         # Process paths and add operations to tags
         paths = spec["paths"]
         if paths:
-            for path_key in paths.keys():
-                path_item = paths[path_key]
+            for path_key, path_item in paths.items():
+                servers = path_item["servers"] or spec["servers"]
                 for method in ("get", "post", "put", "delete", "patch", "options", "head"):
                     operation = path_item[method]
                     if not operation:
                         continue
 
                     # Build operation Bag
+                    base_url = self._server_url(operation["servers"] or servers)
                     op_bag = self._build_operation_bag(operation, path_key, method, base_url)
 
                     # Get operation label

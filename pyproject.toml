@@ -35,8 +35,9 @@ classifiers = [
 ]
 dependencies = [
     "genro-toolbox>=0.21.0",
-    "genro-tytx>=0.16.4",
+    "genro-tytx>=0.16.5",
     "httpx>=0.28.0",
+    "ruamel.yaml>=0.19.1",
 ]
 
 [project.optional-dependencies]

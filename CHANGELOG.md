@@ -8,6 +8,8 @@ Breaking changes of older versions are in [BREAKING_CHANGES.md](BREAKING_CHANGES
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-14
+
 ### Added
 
 - `Bag.from_yaml` safely reads YAML mappings and sequences. `OpenApiResolver`
@@ -46,6 +48,7 @@ Breaking changes of older versions are in [BREAKING_CHANGES.md](BREAKING_CHANGES
   An empty key raises `ValueError`.
 - New exports: `RESOLVER_MARKER`, `encode_resolver`, `decode_resolver`, `sign_resolvers`.
 
-[Unreleased]: https://github.com/genro-org/genro-bag/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/genro-org/genro-bag/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/genro-org/genro-bag/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/genro-org/genro-bag/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/genro-org/genro-bag/compare/v0.30.0...v0.31.0

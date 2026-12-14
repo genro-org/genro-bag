@@ -132,7 +132,11 @@ DirectoryResolver defaults to `cache_time=0` (rescan on each access).
 
 ## OpenApiResolver
 
-Navigate OpenAPI specifications.
+Navigate OpenAPI specifications in JSON or YAML. The resolver recognizes
+YAML media types and URLs ending in `.yaml` or `.yml`, even when served as
+`text/plain`. Each operation uses the first server declared on the operation,
+then falls back to the path and finally the document. Relative server URLs
+are resolved against the specification URL.
 
 ```python
 from genro_bag import Bag
@@ -154,6 +158,18 @@ op = api['api']['pet']['findPetsByStatus']
 op['summary']                  # 'Finds Pets by status'
 op['method']                   # 'get'
 op['path']                     # '/pet/findByStatus'
+```
+
+For example, Open-Meteo declares its server on the forecast path.
+
+```python
+url = 'https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/forecast.yml'
+spec = OpenApiResolver(url)()
+forecast = spec['api']['Weather Forecast APIs']['v1_forecast_get']
+forecast['url']                # 'https://api.open-meteo.com/v1/forecast'
+forecast['qs.latitude'] = 45.4
+forecast['qs.longitude'] = 9.2
+weather = forecast['value']    # Fetch the JSON response as a Bag
 ```
 
 ### Default Cache

@@ -2,7 +2,7 @@
 """BagParser mixin - classmethods for deserializing from various formats.
 
 This module provides the BagParser mixin class containing from_xml, from_tytx,
-from_tytxl, read_tytxl_blocks and from_json classmethods. The Bag class inherits from this mixin to get
+from_tytxl, read_tytxl_blocks, from_yaml and from_json classmethods. The Bag class inherits from this mixin to get
 deserialization capabilities without circular imports.
 
 All methods are classmethods. When called as Bag.from_json(data), cls is the Bag
@@ -315,6 +315,28 @@ class BagParser:
             )
         return _read_tytxl_blocks(numbered_records(lines, start_line), count, sign_key)
 
+
+    # ==================== from_yaml ====================
+
+    @classmethod
+    def from_yaml(cls, source: str | bytes, *, recursive: bool = True) -> Bag:
+        """Read a YAML mapping or sequence with safe YAML 1.2 scalar decoding.
+
+        Mapping keys must be strings and become literal Bag labels. As in
+        Bag(source), recursive=False keeps nested dicts and lists intact.
+        """
+        from ruamel.yaml import YAML, YAMLError
+
+        if not isinstance(source, (str, bytes)):
+            raise TypeError("from_yaml requires serialized text or bytes")
+        try:
+            data = YAML(typ="safe", pure=True).load(source)
+        except YAMLError as exc:
+            raise ValueError(f"Invalid YAML: {exc}") from exc
+        if not isinstance(data, (dict, list)):
+            raise TypeError("from_yaml requires a YAML mapping or sequence root")
+        bag_cls = cast("type[Bag]", cls)
+        return bag_cls(data, recursive=recursive)
 
     # ==================== from_json ====================
 

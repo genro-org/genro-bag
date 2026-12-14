@@ -6,6 +6,7 @@ Bag supports multiple formats for saving and loading data:
 |--------|----------|
 | **XML** | Human-readable configs, interop |
 | **JSON** | Web APIs, simple data |
+| **YAML** | Reading configuration and OpenAPI documents |
 | **TYTX** | Full type preservation |
 | **.tytxl** | TYTX Lines, one node per line ([details](tytxl.md)) |
 
@@ -122,6 +123,24 @@ plain JSON and raises on a value it cannot represent.
 
 Reading arbitrary JSON from elsewhere is a different matter: without the
 `label`/`value`/`attr` shape there are no attributes to restore.
+
+## Reading YAML
+
+`Bag.from_yaml` reads a single YAML mapping or sequence from text or bytes.
+It uses the safe YAML 1.2 loader and rejects Python object constructors.
+Keys are literal Bag labels. Quote keys such as `'200'` so they remain strings.
+
+```{doctest}
+>>> from genro_bag import Bag
+>>> bag = Bag.from_yaml("api.v1: [true, 2.5, null]")
+>>> bag.keys()
+['api.v1']
+>>> bag.values()[0].values()
+[True, 2.5, None]
+```
+
+By default, nested mappings and sequences become Bags. Pass `recursive=False`
+to keep nested dictionaries and lists. Malformed YAML raises `ValueError`.
 
 ## TYTX (Typed Exchange)
 

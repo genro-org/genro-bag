@@ -8,6 +8,11 @@ Breaking changes of older versions are in [BREAKING_CHANGES.md](BREAKING_CHANGES
 
 ## [Unreleased]
 
+### Added
+
+- `Bag.from_yaml` safely reads YAML mappings and sequences. `OpenApiResolver`
+  accepts YAML specifications and honors path and operation servers (#83).
+
 ## [0.32.0] - 2026-12-13
 
 ### Changed

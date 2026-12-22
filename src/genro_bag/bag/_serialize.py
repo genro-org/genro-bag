@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING, Any, Literal, cast
 from xml.sax import saxutils
 
@@ -383,6 +383,7 @@ class BagSerializer:
         self,
         sign_key: str | None = None,
         expires_in: int | None = None,
+        condition: Callable[[BagNode], bool] | None = None,
     ) -> Iterator[tuple[list[str], str, str | None, Any, dict]]:
         """Expand each node into (parent, label, tag, value, attr) tuples.
 
@@ -398,6 +399,11 @@ class BagSerializer:
         Args:
             sign_key: Secret key for signing resolver payloads.
             expires_in: Lifetime in seconds for the signatures.
+            condition: Optional synchronous predicate, called once on each
+                visited BagNode before it is encoded. When it returns False
+                the node and its whole subtree are skipped; later siblings
+                are kept. Resolvers are never evaluated. None keeps every
+                node.
 
         Yields:
             tuple: (parent, label, tag, value, attr) where:
@@ -410,6 +416,8 @@ class BagSerializer:
         """
         def nodes(bag, prefix=()):
             for node in bag:
+                if condition is not None and not condition(node):
+                    continue
                 path = (*prefix, node.label)
                 yield path, node
                 value = node.static_value

@@ -8,6 +8,14 @@ Breaking changes of older versions are in [BREAKING_CHANGES.md](BREAKING_CHANGES
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-22
+
+### Added
+
+- `Bag._node_flattener` accepts an optional synchronous `condition` predicate
+  (#86). A rejected node and its descendants are skipped before encoding.
+  Without a predicate, traversal and the wire format stay unchanged.
+
 ## [0.33.0] - 2026-12-14
 
 ### Added

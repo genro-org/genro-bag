@@ -518,6 +518,6 @@ bag['root.child.value']
 
 ## Next Steps
 
-- Read the [Examples](examples.md) for real-world usage
-- Learn about [Resolvers](resolvers.md) for lazy loading
-- Understand [Subscriptions](subscriptions.md) for reactivity
+- Read the [Examples](../bag/examples.md) for real-world usage
+- Learn about [Resolvers](../resolvers/README.md) for lazy loading
+- Understand [Subscriptions](../subscriptions/README.md) for reactivity
